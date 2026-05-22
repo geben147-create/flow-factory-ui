@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flow Factory · 새 프로젝트</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .stepper{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .step{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}
+  .step-num{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-weight:600;font-size:12px;background:var(--panel)}
+  .step.active{color:var(--ink)}
+  .step.active .step-num{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .step.done{color:var(--ok)}
+  .step.done .step-num{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+  .step-line{flex:1;height:1px;background:var(--line)}
+
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:24px}
+  .dropzone{
+    border:1.5px dashed var(--line);background:var(--bg-soft);
+    border-radius:var(--radius-lg);padding:40px 24px;text-align:center;
+    transition:all .14s;
+  }
+  .dropzone:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .dropzone .ico-lg{width:48px;height:48px;border-radius:14px;
+    background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;margin:0 auto 14px}
+  .dropzone .ico-lg svg{width:24px;height:24px;stroke-width:2}
+  .dropzone h3{font-size:17px;margin-bottom:6px;font-weight:600}
+  .dropzone p{color:var(--mute);font-size:13px;margin-bottom:16px}
+
+  .uploaded{margin-top:16px;display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+  .thumb{
+    aspect-ratio:3/4;border-radius:6px;background:var(--elev);border:1px solid var(--line-soft);
+    position:relative;overflow:hidden;
+  }
+  .thumb::before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(180deg,#7aa2ff22 0,#7aa2ff22 2px,transparent 2px,transparent 8px)}
+  .thumb .num{position:absolute;left:4px;top:4px;font-size:9.5px;color:var(--mute);
+    background:#0008;padding:1px 4px;border-radius:3px;font-weight:600}
+
+  .form-card{padding:20px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-dim);
+    margin-bottom:6px;letter-spacing:.01em}
+  .field label .opt{color:var(--mute);font-weight:500;margin-left:6px;font-size:11.5px}
+  .input,.textarea,.select{
+    width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;
+    padding:9px 12px;font-size:13.5px;outline:none;transition:border-color .12s;
+  }
+  .input:focus,.textarea:focus{border-color:var(--accent)}
+  .textarea{min-height:80px;resize:vertical;line-height:1.6}
+  .hint{font-size:11.5px;color:var(--mute);margin-top:4px}
+
+  .tags{display:flex;flex-wrap:wrap;gap:6px;padding:6px;
+    background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px}
+  .tag{
+    background:var(--bad-soft);color:var(--bad);border:1px solid #ff7a9033;
+    padding:3px 8px;border-radius:6px;font-size:12px;display:flex;align-items:center;gap:5px;
+  }
+  .tag .x{opacity:.6;cursor:pointer}
+  .tag-input{background:none;border:0;outline:0;padding:3px;font-size:13px;flex:1;min-width:120px}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  .summary{position:sticky;top:0;padding:20px}
+  .summary h3{font-size:15px;margin-bottom:14px}
+  .sum-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;
+    border-bottom:1px dashed var(--line-soft);font-size:13px}
+  .sum-row:last-of-type{border:0}
+  .sum-row .l{color:var(--mute)}
+  .sum-row .v{color:var(--ink);font-weight:500}
+
+  .footer{margin-top:24px;display:flex;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="logo">
+    <div class="logo-mark">▲</div>
+    <div class="logo-text">Flow Factory<small>v0.1</small></div>
+  </div>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="crumb">
+        <a href="index.html">대시보드</a>
+        <span class="crumb-sep">/</span>
+        <b>새 프로젝트</b>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-ghost btn-sm">취소</button>
+      <button class="btn btn-primary">초안 저장</button>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <a class="nav-item" href="index.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+      대시보드
+    </a>
+    <a class="nav-item active" href="new.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      새 프로젝트
+    </a>
+
+    <div class="nav-section">단계</div>
+    <a class="nav-item active">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span>
+      1. 레퍼런스 업로드
+    </a>
+    <a class="nav-item">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+      2. 사업 정보
+    </a>
+    <a class="nav-item">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+      3. 확인 & 분석
+    </a>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">새 프로젝트</h1>
+    <p class="page-sub">레퍼런스 PNG와 사업 정보를 입력하면 5~6장 샘플이 자동 생성됩니다.</p>
+
+    <div class="stepper">
+      <div class="step done"><div class="step-num">✓</div>레퍼런스</div>
+      <div class="step-line"></div>
+      <div class="step active"><div class="step-num">2</div>사업 정보</div>
+      <div class="step-line"></div>
+      <div class="step"><div class="step-num">3</div>확인</div>
+    </div>
+
+    <div class="layout">
+
+      <!-- LEFT: FORM -->
+      <div>
+
+        <!-- DROPZONE (collapsed view) -->
+        <div class="card" style="padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:14px">
+          <div style="width:42px;height:42px;border-radius:10px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;">
+            <span class="ico" style="width:20px;height:20px"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span>
+          </div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:14px">레퍼런스 PNG 20장 업로드 완료</div>
+            <div style="font-size:12px;color:var(--mute);margin-top:2px">wadiz_a · 24.3 MB · 평균 1200×4800px</div>
+          </div>
+          <button class="btn btn-sm btn-ghost">변경</button>
+        </div>
+
+        <div class="uploaded" style="margin-bottom:24px">
+          <div class="thumb"><span class="num">01</span></div>
+          <div class="thumb"><span class="num">02</span></div>
+          <div class="thumb"><span class="num">03</span></div>
+          <div class="thumb"><span class="num">04</span></div>
+          <div class="thumb"><span class="num">05</span></div>
+          <div class="thumb"><span class="num">06</span></div>
+          <div class="thumb"><span class="num">07</span></div>
+          <div class="thumb"><span class="num">08</span></div>
+          <div class="thumb"><span class="num">09</span></div>
+          <div class="thumb"><span class="num">10</span></div>
+          <div class="thumb"><span class="num">11</span></div>
+          <div class="thumb"><span class="num">12</span></div>
+          <div class="thumb"><span class="num">13</span></div>
+          <div class="thumb"><span class="num">14</span></div>
+          <div class="thumb"><span class="num">15</span></div>
+          <div class="thumb" style="display:grid;place-items:center;color:var(--mute);font-size:11px;font-weight:600">+5</div>
+        </div>
+
+        <!-- BUSINESS PROFILE -->
+        <div class="card form-card">
+          <h3 class="section-title">사업 정보</h3>
+
+          <div class="field">
+            <label>사업명 <span style="color:var(--bad)">*</span></label>
+            <input class="input" value="제주 한라봉 자연 발효 청" />
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>업종 <span style="color:var(--bad)">*</span></label>
+              <select class="select">
+                <option>건강식품</option>
+                <option>코스메틱</option>
+                <option>홈리빙</option>
+                <option>패션</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>가격대 <span style="color:var(--bad)">*</span></label>
+              <input class="input" value="₩32,000 · 단품 기준" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>한 줄 소개 <span style="color:var(--bad)">*</span></label>
+            <input class="input" value="제주 자연 농장에서 90일 발효한 한라봉 청" />
+          </div>
+
+          <div class="field">
+            <label>타깃 고객 <span class="opt">(연령·고민·맥락)</span></label>
+            <textarea class="textarea">30~40대 여성, 면역력 저하·환절기 피로를 겪고 있는 워킹맘. 아이와 함께 먹을 안전한 차를 찾는 사람.</textarea>
+          </div>
+
+          <div class="field">
+            <label>핵심 가치 제안 <span style="color:var(--bad)">*</span></label>
+            <textarea class="textarea">90일 자연 발효로 시판 청보다 비타민C 3배. 무첨가·무방부제. 아이도 마실 수 있는 단맛.</textarea>
+          </div>
+
+          <div class="field">
+            <label>차별점 3개</label>
+            <div class="row2" style="grid-template-columns:1fr 1fr 1fr">
+              <input class="input" value="90일 발효" />
+              <input class="input" value="제주 직배송" />
+              <input class="input" value="무첨가 인증" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>증거 자료 <span class="opt">(my_evidence/ 폴더 또는 대체 키워드)</span></label>
+            <select class="select" style="margin-bottom:8px">
+              <option>실제 증거 첨부 (my_evidence/lab_report.pdf, customer_review.txt)</option>
+              <option>샘플 증거 자동 생성 (sample_report)</option>
+              <option>체크리스트 형식 대체</option>
+            </select>
+            <div class="hint">⚠ 실제 증거가 없으면 "샘플" 워터마크가 자동 삽입됩니다.</div>
+          </div>
+
+          <div class="field">
+            <label>금지 표현 <span class="opt">(과장·법적 리스크)</span></label>
+            <div class="tags">
+              <span class="tag">최고 <span class="x">×</span></span>
+              <span class="tag">유일 <span class="x">×</span></span>
+              <span class="tag">100% 보장 <span class="x">×</span></span>
+              <span class="tag">의학적 효능 <span class="x">×</span></span>
+              <span class="tag">완치 <span class="x">×</span></span>
+              <input class="tag-input" placeholder="+ 추가 표현 입력 후 Enter" />
+            </div>
+            <div class="hint">분석 단계에서 원본 핵심 카피가 자동으로 추가됩니다.</div>
+          </div>
+
+          <div class="field">
+            <label>톤앤매너</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="chip chip-accent">따뜻한</span>
+              <span class="chip chip-accent">신뢰감</span>
+              <span class="chip">자극적</span>
+              <span class="chip">전문적</span>
+              <span class="chip">친근한</span>
+              <span class="chip">고급스러운</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">
+          <button class="btn btn-ghost">← 이전</button>
+          <button class="btn btn-primary">다음: 확인 & 분석 →</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: SUMMARY -->
+      <aside>
+        <div class="card summary">
+          <h3>예상 결과</h3>
+
+          <div class="sum-row"><span class="l">레퍼런스</span><span class="v">PNG 20장</span></div>
+          <div class="sum-row"><span class="l">예상 블록</span><span class="v">60~80개</span></div>
+          <div class="sum-row"><span class="l">샘플 페이지</span><span class="v">5~6장</span></div>
+          <div class="sum-row"><span class="l">확장 가능 (Post-MVP)</span><span class="v">최대 40장</span></div>
+
+          <h3 style="margin-top:20px">예상 시간 · 비용</h3>
+          <div class="sum-row"><span class="l">분석</span><span class="v">~5분</span></div>
+          <div class="sum-row"><span class="l">샘플 생성</span><span class="v">~10분</span></div>
+          <div class="sum-row"><span class="l">Vision API</span><span class="v">$0.18</span></div>
+
+          <div style="margin-top:18px;padding:12px;background:var(--warm-soft);border:1px solid #f5b56233;border-radius:8px;font-size:12.5px;color:var(--warm);line-height:1.55">
+            <b>윤리 가드레일 활성화</b><br/>
+            가짜 후기·숫자·증거 생성을 차단하고, 원본 유사도가 30% 이상이면 자동 재생성합니다.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

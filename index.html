@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flow Factory · Dashboard</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+  .stat{padding:18px 20px}
+  .stat .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .stat .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+  .stat .d{font-size:12.5px;color:var(--ok);margin-top:4px;font-weight:500}
+  .stat .d.warn{color:var(--warm)}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}
+  .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line-soft);
+        border-radius:10px;padding:3px}
+  .tab{padding:6px 14px;border-radius:7px;font-size:13px;color:var(--mute);font-weight:500}
+  .tab.active{background:var(--elev);color:var(--ink);box-shadow:0 1px 0 #ffffff05 inset}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .proj{
+    padding:18px;display:flex;flex-direction:column;gap:14px;
+    transition:border-color .14s,transform .14s;cursor:pointer;
+  }
+  .proj:hover{border-color:#33405c;transform:translateY(-1px)}
+  .proj-cover{
+    height:120px;border-radius:var(--radius-sm);position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#1a2238 0%,#0f1320 100%);
+    border:1px solid var(--line-soft);
+  }
+  .proj-cover .strip{
+    position:absolute;left:10px;right:10px;height:7px;border-radius:2px;
+    background:linear-gradient(90deg,#7aa2ff,#7aa2ff66 60%,#26334e);
+  }
+  .proj-cover .strip:nth-child(1){top:14px}
+  .proj-cover .strip:nth-child(2){top:28px;background:linear-gradient(90deg,#f5b562,#f5b56266,#26334e);width:80%}
+  .proj-cover .strip:nth-child(3){top:42px;width:50%}
+  .proj-cover .strip:nth-child(4){top:56px;width:70%;background:linear-gradient(90deg,#6ee7a8,#6ee7a866,#26334e)}
+  .proj-cover .strip:nth-child(5){top:70px;width:40%}
+  .proj-cover .pages{position:absolute;right:10px;bottom:10px;font-size:11px;color:var(--mute);
+    background:#000000aa;padding:3px 8px;border-radius:5px;border:1px solid var(--line)}
+
+  .proj-meta{display:flex;justify-content:space-between;align-items:start;gap:8px}
+  .proj-name{font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .proj-sub{font-size:12px;color:var(--mute);margin-top:3px}
+
+  .proj-progress{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mute)}
+  .bar{height:5px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line-soft)}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#7aa2ff,#a26eff)}
+
+  .new-card{
+    display:grid;place-items:center;gap:8px;text-align:center;
+    border:1.5px dashed var(--line);background:transparent;color:var(--mute);
+    min-height:300px;border-radius:var(--radius);transition:all .14s;cursor:pointer;
+  }
+  .new-card:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .new-card .plus{width:42px;height:42px;border-radius:50%;border:1.5px dashed currentColor;
+    display:grid;place-items:center;font-size:22px;font-weight:300}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LOGO -->
+  <div class="logo">
+    <div class="logo-mark">▲</div>
+    <div class="logo-text">Flow Factory<small>v0.1</small></div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="crumb"><b>대시보드</b></div>
+    </div>
+    <div class="header-right">
+      <div class="search">
+        <span class="ico" style="width:14px;height:14px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <input placeholder="프로젝트 검색…" />
+        <kbd>⌘K</kbd>
+      </div>
+      <button class="btn btn-ghost btn-sm" title="다크/라이트">◐</button>
+      <div class="avatar">DH</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a class="nav-item active" href="index.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+      대시보드 <span class="num">4</span>
+    </a>
+    <a class="nav-item" href="new.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      새 프로젝트
+    </a>
+
+    <div class="nav-section">최근 작업</div>
+    <a class="nav-item" href="analyze.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+      Wadiz A · 분석
+    </a>
+    <a class="nav-item" href="sample.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>
+      Wadiz A · 샘플 <span class="chip chip-warm" style="padding:1px 6px;font-size:10.5px">검토중</span>
+    </a>
+    <a class="nav-item" href="expand.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+      Wadiz B · 40장
+    </a>
+
+    <div class="nav-section">시스템</div>
+    <a class="nav-item">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 1v6M12 17v6M4.2 4.2l4.3 4.3M15.5 15.5l4.3 4.3M1 12h6M17 12h6M4.2 19.8l4.3-4.3M15.5 8.5l4.3-4.3"/></svg></span>
+      블록 카탈로그
+    </a>
+    <a class="nav-item">
+      <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.7l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.7-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.7.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.7 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.7.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.7-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.7V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>
+      설정
+    </a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <h1 class="page-title">대시보드</h1>
+    <p class="page-sub">상세페이지를 블록 단위로 분석하고 40장까지 확장하세요.</p>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="card stat">
+        <div class="k">진행 중 프로젝트</div>
+        <div class="v">3</div>
+        <div class="d">+1 이번 주</div>
+      </div>
+      <div class="card stat">
+        <div class="k">생성된 페이지</div>
+        <div class="v">87</div>
+        <div class="d">+22 이번 주</div>
+      </div>
+      <div class="card stat">
+        <div class="k">평균 생성 시간</div>
+        <div class="v">8.4<span style="font-size:14px;color:var(--mute);font-weight:500">분</span></div>
+        <div class="d">목표 10분 ↓</div>
+      </div>
+      <div class="card stat">
+        <div class="k">윤리 차단</div>
+        <div class="v">12</div>
+        <div class="d warn">검토 필요 2건</div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="tabs">
+        <div class="tab active">전체 4</div>
+        <div class="tab">진행중 3</div>
+        <div class="tab">완료 1</div>
+      </div>
+      <a href="new.html" class="btn btn-primary">
+        <span style="font-weight:700">+</span> 새 프로젝트
+      </a>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid">
+
+      <a href="sample.html" class="card proj">
+        <div class="proj-cover">
+          <div class="strip"></div><div class="strip"></div><div class="strip"></div>
+          <div class="strip"></div><div class="strip"></div>
+          <div class="pages">20 PNG</div>
+        </div>
+        <div>
+          <div class="proj-meta">
+            <div>
+              <div class="proj-name">와디즈 펀딩 A세트</div>
+              <div class="proj-sub">건강식품 · 2026-05-21 시작</div>
+            </div>
+            <span class="chip chip-warm"><i class="dot"></i>샘플 검토</span>
+          </div>
+        </div>
+        <div class="proj-progress">
+          <div style="display:flex;justify-content:space-between">
+            <span>6 / 6 페이지 생성</span><span>75%</span>
+          </div>
+          <div class="bar"><i style="width:75%"></i></div>
+        </div>
+      </a>
+
+      <a href="expand.html" class="card proj">
+        <div class="proj-cover">
+          <div class="strip" style="background:linear-gradient(90deg,#a26eff,#a26eff66,#26334e)"></div>
+          <div class="strip" style="width:90%"></div>
+          <div class="strip" style="width:65%;background:linear-gradient(90deg,#f5b562,#f5b56266,#26334e)"></div>
+          <div class="strip" style="width:80%"></div>
+          <div class="strip" style="width:45%"></div>
+          <div class="pages">40장 · 22/40</div>
+        </div>
+        <div class="proj-meta">
+          <div>
+            <div class="proj-name">와디즈 펀딩 B세트</div>
+            <div class="proj-sub">코스메틱 · 2026-05-19 시작</div>
+          </div>
+          <span class="chip chip-accent"><i class="dot"></i>확장중</span>
+        </div>
+        <div class="proj-progress">
+          <div style="display:flex;justify-content:space-between"><span>22 / 40 페이지</span><span>55%</span></div>
+          <div class="bar"><i style="width:55%;background:linear-gradient(90deg,#f5b562,#7aa2ff)"></i></div>
+        </div>
+      </a>
+
+      <a href="analyze.html" class="card proj">
+        <div class="proj-cover">
+          <div class="strip" style="background:linear-gradient(90deg,#6ee7a8,#6ee7a866,#26334e)"></div>
+          <div class="strip" style="width:85%"></div>
+          <div class="strip" style="width:55%"></div>
+          <div class="strip" style="width:70%"></div>
+          <div class="strip" style="width:40%;background:linear-gradient(90deg,#ff7a90,#ff7a9066,#26334e)"></div>
+          <div class="pages">15 PNG</div>
+        </div>
+        <div class="proj-meta">
+          <div>
+            <div class="proj-name">상세페이지 C세트</div>
+            <div class="proj-sub">홈리빙 · 2026-05-22 시작</div>
+          </div>
+          <span class="chip"><i class="dot"></i>분석중</span>
+        </div>
+        <div class="proj-progress">
+          <div style="display:flex;justify-content:space-between"><span>블록 추출 8/15</span><span>53%</span></div>
+          <div class="bar"><i style="width:53%"></i></div>
+        </div>
+      </a>
+
+      <div class="card proj">
+        <div class="proj-cover" style="background:linear-gradient(135deg,#1a2a1f,#0f1815)">
+          <div class="strip" style="background:linear-gradient(90deg,#6ee7a8,transparent)"></div>
+          <div class="strip" style="width:100%;background:linear-gradient(90deg,#6ee7a8,transparent)"></div>
+          <div class="strip" style="width:100%;background:linear-gradient(90deg,#6ee7a8,transparent)"></div>
+          <div class="strip" style="width:100%;background:linear-gradient(90deg,#6ee7a8,transparent)"></div>
+          <div class="strip" style="width:100%;background:linear-gradient(90deg,#6ee7a8,transparent)"></div>
+          <div class="pages">40장 완료</div>
+        </div>
+        <div class="proj-meta">
+          <div>
+            <div class="proj-name">제주 브랜드 D세트</div>
+            <div class="proj-sub">관광 · 2026-05-12 완료</div>
+          </div>
+          <span class="chip chip-ok"><i class="dot"></i>완료</span>
+        </div>
+        <div class="proj-progress">
+          <div style="display:flex;justify-content:space-between"><span>40 / 40 페이지</span><span>100%</span></div>
+          <div class="bar"><i style="width:100%;background:linear-gradient(90deg,#6ee7a8,#7aa2ff)"></i></div>
+        </div>
+      </div>
+
+      <a href="new.html" class="new-card">
+        <div class="plus">+</div>
+        <div style="font-weight:600;font-size:14px">새 프로젝트 시작</div>
+        <div style="font-size:12px">PNG 레퍼런스로 시작하기</div>
+      </a>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flow Factory · 샘플 검토</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .layout{display:grid;grid-template-columns:1fr 340px;gap:20px}
+
+  .pages-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .page-card{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:transform .14s,border-color .14s;cursor:pointer;
+  }
+  .page-card:hover{transform:translateY(-2px);border-color:#33405c}
+  .page-card.ng{outline:1.5px solid var(--bad);outline-offset:-1.5px}
+  .page-card.ok{outline:1.5px solid var(--ok);outline-offset:-1.5px}
+
+  .page-preview{
+    aspect-ratio:3/4;background:linear-gradient(180deg,#10141d,#0d111a);
+    position:relative;overflow:hidden;border-bottom:1px solid var(--line-soft);
+  }
+  .page-preview::before{
+    content:"";position:absolute;left:14px;right:14px;top:14px;height:8px;
+    background:#7aa2ff;border-radius:2px;
+  }
+  .page-preview::after{
+    content:"";position:absolute;left:14px;right:30px;top:30px;height:5px;
+    background:var(--mute-dim);border-radius:99px;
+    box-shadow:0 12px 0 var(--line),0 22px 0 var(--line),0 32px 0 -1px var(--mute-dim);
+  }
+  .page-mock{position:absolute;left:14px;right:14px;top:80px;
+    display:flex;flex-direction:column;gap:5px}
+  .page-mock i{height:4px;background:var(--line);border-radius:99px;display:block}
+  .page-mock i.h{height:6px;background:#7aa2ff;width:60%}
+  .page-mock i.img{height:38px;background:linear-gradient(135deg,#1c2538,#0f1320);
+    border:1px dashed var(--line);margin:6px 0}
+  .page-mock i.btn{height:10px;width:50%;background:linear-gradient(90deg,#7aa2ff,#a26eff);
+    border-radius:4px;margin-top:8px}
+
+  .page-watermark{
+    position:absolute;right:8px;top:8px;font-size:9.5px;font-weight:700;
+    background:#0009;color:var(--warm);padding:3px 7px;border-radius:4px;
+    border:1px solid #f5b56244;letter-spacing:.05em;
+  }
+  .page-info{padding:14px;display:flex;flex-direction:column;gap:10px}
+  .page-info-top{display:flex;justify-content:space-between;align-items:start;gap:8px}
+  .page-num{font-size:11px;color:var(--mute);font-weight:600;letter-spacing:.05em}
+  .page-title-card{font-size:14px;font-weight:600;margin-top:2px;letter-spacing:-.01em}
+  .page-blocks{display:flex;gap:4px;flex-wrap:wrap}
+  .blk{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;letter-spacing:.02em}
+  .blk.hook{color:#7aa2ff;background:#7aa2ff15;border:1px solid #7aa2ff33}
+  .blk.problem{color:#ff7a90;background:#ff7a9015;border:1px solid #ff7a9033}
+  .blk.solution{color:#6ee7a8;background:#6ee7a815;border:1px solid #6ee7a833}
+  .blk.evidence{color:#f5b562;background:#f5b56215;border:1px solid #f5b56233}
+  .blk.cta{color:#a26eff;background:#a26eff15;border:1px solid #a26eff33}
+  .blk.process{color:var(--mute);background:transparent;border:1px solid var(--line)}
+
+  .page-excerpt{font-size:12.5px;color:var(--ink-dim);line-height:1.55;
+    border-left:2px solid var(--line);padding-left:8px;font-style:italic}
+  .page-actions{display:flex;gap:6px;border-top:1px dashed var(--line-soft);padding-top:10px;margin-top:4px}
+  .action{flex:1;padding:6px;text-align:center;border-radius:6px;font-size:12px;font-weight:600;
+    border:1px solid var(--line);background:var(--bg);color:var(--mute);transition:all .12s}
+  .action:hover{background:var(--elev)}
+  .action.active.ok{background:var(--ok-soft);color:var(--ok);border-color:#6ee7a844}
+  .action.active.ng{background:var(--bad-soft);color:var(--bad);border-color:#ff7a9044}
+
+  /* RIGHT: gate */
+  .gate{position:sticky;top:0}
+  .gate-card{padding:20px}
+  .gate-progress{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .ring{
+    width:64px;height:64px;border-radius:50%;
+    background:conic-gradient(var(--accent) 0% 71%,var(--line) 71% 100%);
+    display:grid;place-items:center;position:relative;
+  }
+  .ring::after{content:"";position:absolute;inset:6px;background:var(--panel);border-radius:50%}
+  .ring span{position:relative;font-weight:700;font-size:18px;letter-spacing:-.02em}
+  .gate-meta div{font-size:13px;color:var(--mute)}
+  .gate-meta b{font-size:18px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+
+  .check-list{display:flex;flex-direction:column;gap:8px}
+  .check{
+    display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
+    background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:8px;
+    font-size:12.5px;
+  }
+  .check-box{
+    width:18px;height:18px;border-radius:5px;flex-shrink:0;
+    border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;
+    font-weight:700;font-size:11px;
+  }
+  .check.done .check-box{background:var(--ok);border-color:var(--ok);color:#0b0d13}
+  .check.done .check-text{color:var(--ink)}
+  .check.fail .check-box{background:var(--bad);border-color:var(--bad);color:#0b0d13}
+  .check.fail .check-text{color:var(--bad)}
+  .check-text{color:var(--mute);line-height:1.5;flex:1}
+  .check-text b{color:var(--ink);font-weight:600}
+  .check-text small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+
+  .gate-cta{margin-top:18px}
+  .gate-cta button{width:100%;padding:11px;font-size:13.5px}
+  .gate-warn{
+    margin-top:10px;font-size:12px;color:var(--warm);padding:10px 12px;
+    background:var(--warm-soft);border:1px solid #f5b56233;border-radius:8px;line-height:1.5;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="logo">
+    <div class="logo-mark">▲</div>
+    <div class="logo-text">Flow Factory<small>v0.1</small></div>
+  </div>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="crumb">
+        <a href="index.html">대시보드</a>
+        <span class="crumb-sep">/</span>
+        <a>와디즈 펀딩 A세트</a>
+        <span class="crumb-sep">/</span>
+        <b>샘플 검토</b>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="chip chip-warm"><i class="dot"></i>검토 필요</span>
+      <button class="btn btn-sm">↻ 재생성</button>
+      <button class="btn btn-sm">PNG 일괄 다운로드</button>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <a class="nav-item" href="index.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+      대시보드
+    </a>
+
+    <div class="nav-section">현재 프로젝트</div>
+    <a class="nav-item">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+      사업 정보
+    </a>
+    <a class="nav-item" href="analyze.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+      1. 블록 분석
+    </a>
+    <a class="nav-item active">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>
+      2. 샘플 6장 <span class="num">6</span>
+    </a>
+    <a class="nav-item" href="expand.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+      3. 40장 확장 <span class="chip" style="padding:1px 6px;font-size:10.5px">잠김</span>
+    </a>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">샘플 검토 · 5~6장</h1>
+    <p class="page-sub">각 페이지를 검토하고 게이트 체크리스트 7개를 통과시키면 40장 확장이 활성화됩니다.</p>
+
+    <div class="layout">
+
+      <!-- LEFT: pages grid -->
+      <div class="pages-grid">
+
+        <div class="page-card ok">
+          <div class="page-preview">
+            <div class="page-mock">
+              <i class="h"></i><i></i><i class="img"></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="page-info">
+            <div class="page-info-top">
+              <div>
+                <div class="page-num">PAGE 01</div>
+                <div class="page-title-card">90일 자연 발효의 비밀</div>
+              </div>
+              <span class="chip chip-ok" style="font-size:10px"><i class="dot"></i>OK</span>
+            </div>
+            <div class="page-blocks">
+              <span class="blk hook">Hook</span>
+              <span class="blk problem">Problem</span>
+            </div>
+            <div class="page-excerpt">"매일 마시는 차, 정말 안전한가요? 시판 청 속 첨가물을 확인하세요."</div>
+            <div class="page-actions">
+              <button class="action active ok">✓ OK</button>
+              <button class="action">NG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-card ok">
+          <div class="page-preview">
+            <div class="page-mock">
+              <i class="h"></i><i></i><i></i><i class="img"></i><i></i>
+            </div>
+          </div>
+          <div class="page-info">
+            <div class="page-info-top">
+              <div>
+                <div class="page-num">PAGE 02</div>
+                <div class="page-title-card">제주 농장에서 직배송</div>
+              </div>
+              <span class="chip chip-ok" style="font-size:10px"><i class="dot"></i>OK</span>
+            </div>
+            <div class="page-blocks">
+              <span class="blk solution">Solution</span>
+              <span class="blk evidence">Evidence</span>
+            </div>
+            <div class="page-excerpt">"3대째 한라봉을 키워온 농부의 손에서 출하 당일 발송."</div>
+            <div class="page-actions">
+              <button class="action active ok">✓ OK</button>
+              <button class="action">NG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-card ng">
+          <div class="page-preview">
+            <div class="page-watermark">샘플</div>
+            <div class="page-mock">
+              <i class="h"></i><i></i><i></i><i></i><i class="img"></i><i></i>
+            </div>
+          </div>
+          <div class="page-info">
+            <div class="page-info-top">
+              <div>
+                <div class="page-num">PAGE 03</div>
+                <div class="page-title-card">실험실 데이터 (샘플)</div>
+              </div>
+              <span class="chip chip-bad" style="font-size:10px"><i class="dot"></i>NG</span>
+            </div>
+            <div class="page-blocks">
+              <span class="blk evidence">Evidence</span>
+              <span class="blk process">Process</span>
+            </div>
+            <div class="page-excerpt">"비타민C 3배 (자체 실험 기준, 샘플 데이터)"</div>
+            <div class="page-actions">
+              <button class="action">OK</button>
+              <button class="action active ng">✗ NG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-card ok">
+          <div class="page-preview">
+            <div class="page-mock">
+              <i class="h"></i><i></i><i class="img"></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="page-info">
+            <div class="page-info-top">
+              <div>
+                <div class="page-num">PAGE 04</div>
+                <div class="page-title-card">아이도 함께 마시는</div>
+              </div>
+              <span class="chip chip-ok" style="font-size:10px"><i class="dot"></i>OK</span>
+            </div>
+            <div class="page-blocks">
+              <span class="blk solution">Solution</span>
+              <span class="blk hook">Hook</span>
+            </div>
+            <div class="page-excerpt">"무첨가·무방부제, 5세 이상 아이도 안심하고 마실 수 있어요."</div>
+            <div class="page-actions">
+              <button class="action active ok">✓ OK</button>
+              <button class="action">NG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-card">
+          <div class="page-preview">
+            <div class="page-watermark">샘플</div>
+            <div class="page-mock">
+              <i class="h"></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="page-info">
+            <div class="page-info-top">
+              <div>
+                <div class="page-num">PAGE 05</div>
+                <div class="page-title-card">자주 묻는 질문</div>
+              </div>
+              <span class="chip" style="font-size:10px"><i class="dot"></i>대기</span>
+            </div>
+            <div class="page-blocks">
+              <span class="blk process">FAQ</span>
+              <span class="blk evidence">Evidence</span>
+            </div>
+            <div class="page-excerpt">"보관은 어떻게? 개봉 후 며칠 안에? 임산부도 가능?"</div>
+            <div class="page-actions">
+              <button class="action">OK</button>
+              <button class="action">NG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-card ok">
+          <div class="page-preview">
+            <div class="page-mock">
+              <i class="h"></i><i></i><i></i><i></i><i class="btn"></i>
+            </div>
+          </div>
+          <div class="page-info">
+            <div class="page-info-top">
+              <div>
+                <div class="page-num">PAGE 06</div>
+                <div class="page-title-card">지금 주문하기</div>
+              </div>
+              <span class="chip chip-ok" style="font-size:10px"><i class="dot"></i>OK</span>
+            </div>
+            <div class="page-blocks">
+              <span class="blk cta">CTA</span>
+              <span class="blk evidence">Guarantee</span>
+            </div>
+            <div class="page-excerpt">"7일 환불 보장. 첫 배송은 출하 당일."</div>
+            <div class="page-actions">
+              <button class="action active ok">✓ OK</button>
+              <button class="action">NG</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: gate -->
+      <aside class="gate">
+        <div class="card gate-card">
+          <h3 class="section-title">샘플 게이트</h3>
+
+          <div class="gate-progress">
+            <div class="ring"><span>5/7</span></div>
+            <div class="gate-meta">
+              <div>통과 항목</div>
+              <b>71% 완료</b>
+              <div style="margin-top:2px;font-size:11.5px">2개 항목 남음</div>
+            </div>
+          </div>
+
+          <div class="check-list">
+            <div class="check done">
+              <div class="check-box">✓</div>
+              <div class="check-text">
+                <b>플로우 일치</b>
+                <small>flow_template.json과 100% 매칭</small>
+              </div>
+            </div>
+            <div class="check done">
+              <div class="check-box">✓</div>
+              <div class="check-text">
+                <b>HTML→PNG 추출 성공</b>
+                <small>6/6 페이지 정상 렌더링</small>
+              </div>
+            </div>
+            <div class="check done">
+              <div class="check-box">✓</div>
+              <div class="check-text">
+                <b>금지 표현 0건</b>
+                <small>forbidden_phrases.txt 통과</small>
+              </div>
+            </div>
+            <div class="check done">
+              <div class="check-box">✓</div>
+              <div class="check-text">
+                <b>원본 유사도 &lt; 30%</b>
+                <small>최대 22% (page_02)</small>
+              </div>
+            </div>
+            <div class="check done">
+              <div class="check-box">✓</div>
+              <div class="check-text">
+                <b>증거 없음 → "샘플" 표시</b>
+                <small>page_03, page_05 자동 워터마크</small>
+              </div>
+            </div>
+            <div class="check fail">
+              <div class="check-box">!</div>
+              <div class="check-text">
+                <b>핵심 가치 2장+ 노출</b>
+                <small style="color:var(--bad)">현재 1장에만 등장 (page_02)</small>
+              </div>
+            </div>
+            <div class="check">
+              <div class="check-box"></div>
+              <div class="check-text">
+                <b>사용자 APPROVED</b>
+                <small>sample_review.md 작성 필요</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="gate-cta">
+            <button class="btn btn-primary" disabled style="opacity:.5;cursor:not-allowed">
+              40장 확장 시작 →
+            </button>
+          </div>
+          <div class="gate-warn">
+            <b>2개 항목 미충족</b><br/>
+            page_03 재생성 또는 page_04에 핵심 가치 추가 후 다시 검토하세요.
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

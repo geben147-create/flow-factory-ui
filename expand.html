@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flow Factory · 40장 확장</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:14px;flex-wrap:wrap}
+  .progress-card{
+    padding:18px 22px;display:flex;align-items:center;gap:24px;margin-bottom:20px;
+    background:linear-gradient(135deg,var(--panel),var(--bg-soft));
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+  }
+  .prog-num{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .prog-num span{font-size:18px;color:var(--mute);font-weight:500}
+  .prog-bar{flex:1;display:flex;flex-direction:column;gap:7px}
+  .prog-bar .bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;
+    border:1px solid var(--line-soft)}
+  .prog-bar .bar > i{display:block;height:100%;
+    background:linear-gradient(90deg,#7aa2ff,#a26eff,#f5b562)}
+  .prog-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+  .prog-stats{display:flex;gap:20px}
+  .prog-stat{text-align:center}
+  .prog-stat .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  .prog-stat .v{font-size:18px;font-weight:700;margin-top:3px}
+  .prog-stat .v.ok{color:var(--ok)}
+  .prog-stat .v.warm{color:var(--warm)}
+
+  .layout{display:grid;grid-template-columns:120px 1fr;gap:18px}
+
+  /* Left: page minimap */
+  .minimap{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:14px 12px;
+  }
+  .minimap-title{font-size:11px;color:var(--mute);font-weight:600;text-transform:uppercase;
+    letter-spacing:.06em;margin-bottom:10px}
+  .minimap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .mini{
+    aspect-ratio:1;display:grid;place-items:center;border-radius:5px;
+    font-size:10.5px;font-weight:700;border:1px solid var(--line-soft);
+    background:var(--bg-soft);color:var(--mute);cursor:pointer;
+  }
+  .mini.done{background:var(--ok-soft);border-color:#6ee7a844;color:var(--ok)}
+  .mini.running{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent);
+    animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  .mini.fail{background:var(--bad-soft);border-color:#ff7a9044;color:var(--bad)}
+  .mini.active{outline:1.5px solid var(--accent)}
+
+  /* Right: manifest table */
+  .manifest{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    overflow:hidden}
+  .manifest-head{
+    display:grid;grid-template-columns:50px 110px 1fr 120px 100px 80px;
+    padding:12px 16px;background:var(--bg-soft);border-bottom:1px solid var(--line-soft);
+    font-size:11px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+  }
+  .manifest-row{
+    display:grid;grid-template-columns:50px 110px 1fr 120px 100px 80px;
+    padding:14px 16px;border-bottom:1px solid var(--line-soft);align-items:center;
+    font-size:13px;transition:background .12s;cursor:pointer;
+  }
+  .manifest-row:hover{background:#ffffff04}
+  .manifest-row:last-child{border-bottom:0}
+  .manifest-row.running{background:linear-gradient(90deg,var(--accent-soft),transparent 40%)}
+  .pg{color:var(--mute);font-weight:600;font-size:12px}
+  .msg{color:var(--ink-dim);line-height:1.5}
+  .ev{font-size:11.5px;color:var(--mute);font-family:ui-monospace,monospace}
+  .stat-cell{font-size:11.5px}
+
+  .floater{
+    position:fixed;bottom:24px;right:36px;display:flex;align-items:center;gap:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:12px 18px;box-shadow:var(--shadow-2);z-index:10;
+  }
+  .spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--accent);
+    border-top-color:transparent;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="logo">
+    <div class="logo-mark">▲</div>
+    <div class="logo-text">Flow Factory<small>v0.1</small></div>
+  </div>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="crumb">
+        <a href="index.html">대시보드</a>
+        <span class="crumb-sep">/</span>
+        <a>와디즈 펀딩 B세트</a>
+        <span class="crumb-sep">/</span>
+        <b>40장 확장</b>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="chip chip-accent"><i class="dot"></i>생성 중 · 22 / 40</span>
+      <button class="btn btn-sm">⏸ 일시정지</button>
+      <button class="btn btn-sm">manifest 다운로드</button>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <a class="nav-item" href="index.html">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span>
+      대시보드
+    </a>
+
+    <div class="nav-section">현재 프로젝트</div>
+    <a class="nav-item">사업 정보</a>
+    <a class="nav-item" href="analyze.html">1. 블록 분석</a>
+    <a class="nav-item" href="sample.html">2. 샘플 6장</a>
+    <a class="nav-item active">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+      3. 40장 확장 <span class="num">22/40</span>
+    </a>
+
+    <div class="nav-section">필터</div>
+    <a class="nav-item"><span class="ico">●</span> 전체 <span class="num">40</span></a>
+    <a class="nav-item" style="color:var(--ok)"><span class="ico">●</span> 완료 <span class="num">19</span></a>
+    <a class="nav-item" style="color:var(--accent)"><span class="ico">●</span> 진행 <span class="num">3</span></a>
+    <a class="nav-item" style="color:var(--bad)"><span class="ico">●</span> 실패 <span class="num">1</span></a>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">40장 확장</h1>
+    <p class="page-sub">매니페스트 기반으로 40장이 순차 생성됩니다. 각 페이지 클릭 시 미리보기 가능.</p>
+
+    <!-- PROGRESS -->
+    <div class="progress-card">
+      <div>
+        <div class="prog-num">22<span> / 40</span></div>
+      </div>
+      <div class="prog-bar">
+        <div class="bar"><i style="width:55%"></i></div>
+        <div class="prog-meta">
+          <span>예상 완료 14분 22초 후</span>
+          <span>55% · 페이지당 평균 38초</span>
+        </div>
+      </div>
+      <div class="prog-stats">
+        <div class="prog-stat"><div class="k">완료</div><div class="v ok">19</div></div>
+        <div class="prog-stat"><div class="k">진행</div><div class="v">3</div></div>
+        <div class="prog-stat"><div class="k">대기</div><div class="v">17</div></div>
+        <div class="prog-stat"><div class="k">실패</div><div class="v warm">1</div></div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-sm">+ 매니페스트 행 추가</button>
+        <button class="btn btn-sm">CSV로 일괄 편집</button>
+        <span style="color:var(--mute);font-size:12px;margin-left:8px">page_manifest.csv · 40행 · 핵심 메시지 중복률 18%</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm">↻ 1번 재생성</button>
+        <button class="btn btn-primary btn-sm">⏵ 일괄 재개</button>
+      </div>
+    </div>
+
+    <div class="layout">
+
+      <!-- MINIMAP -->
+      <aside class="minimap">
+        <div class="minimap-title">페이지</div>
+        <div class="minimap-grid">
+          <div class="mini done">01</div><div class="mini done">02</div>
+          <div class="mini done">03</div><div class="mini done">04</div>
+          <div class="mini done">05</div><div class="mini done">06</div>
+          <div class="mini done">07</div><div class="mini done">08</div>
+          <div class="mini done">09</div><div class="mini done">10</div>
+          <div class="mini done">11</div><div class="mini done">12</div>
+          <div class="mini done">13</div><div class="mini done">14</div>
+          <div class="mini done">15</div><div class="mini done">16</div>
+          <div class="mini done">17</div><div class="mini fail">18</div>
+          <div class="mini done">19</div><div class="mini done">20</div>
+          <div class="mini running">21</div><div class="mini running active">22</div>
+          <div class="mini running">23</div><div class="mini">24</div>
+          <div class="mini">25</div><div class="mini">26</div>
+          <div class="mini">27</div><div class="mini">28</div>
+          <div class="mini">29</div><div class="mini">30</div>
+          <div class="mini">31</div><div class="mini">32</div>
+          <div class="mini">33</div><div class="mini">34</div>
+          <div class="mini">35</div><div class="mini">36</div>
+          <div class="mini">37</div><div class="mini">38</div>
+          <div class="mini">39</div><div class="mini">40</div>
+        </div>
+      </aside>
+
+      <!-- MANIFEST -->
+      <div class="manifest">
+        <div class="manifest-head">
+          <div>#</div>
+          <div>블록 타입</div>
+          <div>핵심 메시지</div>
+          <div>증거</div>
+          <div>상태</div>
+          <div></div>
+        </div>
+
+        <div class="manifest-row">
+          <div class="pg">17</div>
+          <div><span class="blk evidence" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#f5b562;background:#f5b56215;border:1px solid #f5b56233;font-weight:600">Evidence</span></div>
+          <div class="msg">90일 발효 과정 단계별 사진</div>
+          <div class="ev">my_evidence/lab_*.jpg</div>
+          <div class="stat-cell"><span class="chip chip-ok"><i class="dot"></i>완료</span></div>
+          <div><button class="btn btn-sm btn-ghost">···</button></div>
+        </div>
+
+        <div class="manifest-row" style="background:var(--bad-soft)">
+          <div class="pg">18</div>
+          <div><span class="blk solution" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#6ee7a8;background:#6ee7a815;border:1px solid #6ee7a833;font-weight:600">Solution</span></div>
+          <div class="msg" style="color:var(--bad)">금지 표현 감지: "최초의 발효법"</div>
+          <div class="ev">—</div>
+          <div class="stat-cell"><span class="chip chip-bad"><i class="dot"></i>실패</span></div>
+          <div><button class="btn btn-sm btn-danger">재생성</button></div>
+        </div>
+
+        <div class="manifest-row">
+          <div class="pg">19</div>
+          <div><span class="blk hook" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#7aa2ff;background:#7aa2ff15;border:1px solid #7aa2ff33;font-weight:600">Hook</span></div>
+          <div class="msg">아이도 안심하고 마시는 차의 비밀</div>
+          <div class="ev">샘플 워터마크</div>
+          <div class="stat-cell"><span class="chip chip-ok"><i class="dot"></i>완료</span></div>
+          <div><button class="btn btn-sm btn-ghost">···</button></div>
+        </div>
+
+        <div class="manifest-row">
+          <div class="pg">20</div>
+          <div><span class="blk process" style="font-size:10px;padding:2px 6px;border-radius:4px;color:var(--mute);background:transparent;border:1px solid var(--line);font-weight:600">Process</span></div>
+          <div class="msg">매일 한 잔, 30일 변화 일지</div>
+          <div class="ev">샘플 워터마크</div>
+          <div class="stat-cell"><span class="chip chip-ok"><i class="dot"></i>완료</span></div>
+          <div><button class="btn btn-sm btn-ghost">···</button></div>
+        </div>
+
+        <div class="manifest-row running">
+          <div class="pg">21</div>
+          <div><span class="blk problem" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#ff7a90;background:#ff7a9015;border:1px solid #ff7a9033;font-weight:600">Problem</span></div>
+          <div class="msg">시판 청 속 첨가물의 진실</div>
+          <div class="ev">my_evidence/labels/</div>
+          <div class="stat-cell"><span class="chip chip-accent"><i class="dot"></i>생성중</span></div>
+          <div><button class="btn btn-sm btn-ghost">⏸</button></div>
+        </div>
+
+        <div class="manifest-row running" style="background:linear-gradient(90deg,var(--accent-soft) 0%,transparent 60%)">
+          <div class="pg">22</div>
+          <div><span class="blk evidence" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#f5b562;background:#f5b56215;border:1px solid #f5b56233;font-weight:600">Evidence</span></div>
+          <div class="msg">제주 농장 인증서 · 무첨가 시험성적서</div>
+          <div class="ev">my_evidence/certs/</div>
+          <div class="stat-cell"><span class="chip chip-accent"><i class="dot"></i>생성중</span></div>
+          <div><button class="btn btn-sm btn-ghost">⏸</button></div>
+        </div>
+
+        <div class="manifest-row running">
+          <div class="pg">23</div>
+          <div><span class="blk solution" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#6ee7a8;background:#6ee7a815;border:1px solid #6ee7a833;font-weight:600">Solution</span></div>
+          <div class="msg">우리 가족 면역 루틴 4단계</div>
+          <div class="ev">—</div>
+          <div class="stat-cell"><span class="chip chip-accent"><i class="dot"></i>대기</span></div>
+          <div><button class="btn btn-sm btn-ghost">⏸</button></div>
+        </div>
+
+        <div class="manifest-row">
+          <div class="pg">24</div>
+          <div><span class="blk evidence" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#f5b562;background:#f5b56215;border:1px solid #f5b56233;font-weight:600">Review</span></div>
+          <div class="msg" style="color:var(--mute)">고객 후기 4건 (샘플)</div>
+          <div class="ev">샘플 워터마크</div>
+          <div class="stat-cell"><span class="chip" style="font-size:10.5px"><i class="dot"></i>대기</span></div>
+          <div><button class="btn btn-sm btn-ghost">···</button></div>
+        </div>
+
+        <div class="manifest-row">
+          <div class="pg">25</div>
+          <div><span class="blk cta" style="font-size:10px;padding:2px 6px;border-radius:4px;color:#a26eff;background:#a26eff15;border:1px solid #a26eff33;font-weight:600">CTA</span></div>
+          <div class="msg" style="color:var(--mute)">중간 CTA · 가격 안내</div>
+          <div class="ev">—</div>
+          <div class="stat-cell"><span class="chip" style="font-size:10.5px"><i class="dot"></i>대기</span></div>
+          <div><button class="btn btn-sm btn-ghost">···</button></div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FLOATER -->
+    <div class="floater">
+      <div class="spin"></div>
+      <div>
+        <div style="font-size:13px;font-weight:600">3개 페이지 생성 중…</div>
+        <div style="font-size:11.5px;color:var(--mute);margin-top:1px">page_21 · 22 · 23</div>
+      </div>
+      <button class="btn btn-sm">로그 보기</button>
+    </div>
+
+  </main>
+</div>
+</body>
+</html>
